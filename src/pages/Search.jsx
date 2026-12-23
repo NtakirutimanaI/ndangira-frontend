@@ -1,71 +1,69 @@
-﻿import { useState, useEffect } from 'react';
-import { Search as SearchIcon } from '../components/icons';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { SearchX } from '../components/icons';
 import api from '../services/api';
-import SearchFilters from '../components/SearchFilters';
+import SearchFilters, { EMPTY_FILTERS } from '../components/SearchFilters';
 import PropertyCard from '../components/PropertyCard';
 import PropertyDetailsModal from '../components/PropertyDetailsModal';
-import { LoadingSpinner } from '../components/LoadingSpinner';
+import { CardSkeletons } from '../components/LoadingSpinner';
 import { Alert } from '../components/Alert';
+import EmptyState from '../components/EmptyState';
 import { useLanguage } from '../context/LanguageContext';
+import { usePageTitle } from '../hooks/usePageTitle';
 import SidebarTopPosts from '../components/SidebarTopPosts';
+import { matchesKeyword, matchesPlace } from '../utils/listing';
 
 const Search = () => {
+  const [params, setParams] = useSearchParams();
   const [properties, setProperties] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [status, setStatus] = useState('loading');
   const [selected, setSelected] = useState(null);
   const { t } = useLanguage();
+  usePageTitle(t('nav.search'));
+  const query = params.toString();
+  const filters = Object.fromEntries(Object.keys(EMPTY_FILTERS).map((k) => [k, params.get(k) || '']));
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    let current = true;
+    const f = Object.fromEntries(new URLSearchParams(query));
+    const request = new URLSearchParams();
+    if (f.type) request.set('type', f.type);
+    // The API stores sale and rent only, so leases are found among rentals.
+    if (f.transactionType) request.set('transactionType', f.transactionType === 'lease' ? 'rent' : f.transactionType);
+    if (f.condition) request.set('condition', f.condition);
+    setStatus('loading');
+    api.get(`/search/properties?${request}`)
+      .then((res) => {
+        if (!current) return;
+        setProperties((res.data?.data || []).filter((p) => matchesPlace(p, f.area) && matchesKeyword(p, f.q) && (!Number(f.maxPrice) || p.price <= Number(f.maxPrice))));
+        setStatus('ready');
+      })
+      .catch(() => current && setStatus('error'));
+    return () => { current = false; };
+  }, [query]);
 
-const handleSearch = (filters) => {
-    setLoading(true);
-    setError(null);
-    const params = new URLSearchParams();
-    if (filters.area) params.append('area', filters.area);
-    if (filters.type) params.append('type', filters.type);
-    if (filters.transactionType) params.append('transactionType', filters.transactionType);
-    if (filters.condition) params.append('condition', filters.condition);
-    api.get(`/search/properties?${params.toString()}`)
-      .then((res) => setProperties(res.data.data))
-      .catch(() => setError(t('search.failed')))
-      .finally(() => setLoading(false));
-  };
+  const search = (f) => setParams(Object.fromEntries(Object.entries(f).filter(([, v]) => v.trim())));
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-32 pb-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 lg:gap-8">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-6">
-            <SearchIcon className="h-5 w-5 text-green-600 shrink-0" />
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{t('search.title')}</h1>
-          </div>
-          <SearchFilters onSearch={handleSearch} />
-          {error && <Alert message={error} />}
-          <div className="mt-8">
-            <h2 className="font-bold text-gray-900 mb-4">{t('search.results')}</h2>
-            {loading ? (
-              <LoadingSpinner />
+    <div className="page">
+      <div className="shell">
+        <h1 className="h-page">{t('search.title')}</h1>
+        <p className="mb-6 mt-2 text-gray-600">{t('search.sub')}</p>
+        <SearchFilters onSearch={search} initial={filters} />
+        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_320px]">
+          <div className="min-w-0">
+            <h2 className="mb-4 text-2xl font-semibold" aria-live="polite">{t('search.results')}{status === 'ready' && ` (${properties.length})`}</h2>
+            {status === 'error' ? <Alert message={t('search.failed')} /> : status === 'loading' ? (
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"><CardSkeletons count={3} /></div>
             ) : properties.length === 0 ? (
-              <p className="text-gray-500">{t('search.none')}</p>
+              <EmptyState Icon={SearchX} text={t('search.none')}><button type="button" onClick={() => setParams({})} className="btn btn-outline">{t('listings.clear')}</button></EmptyState>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                {properties.map((p) => (
-                  <div key={p._id} className="w-full min-w-0">
-                    <PropertyCard property={p} onView={setSelected} />
-                  </div>
-                ))}
-              </div>
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{properties.map((p) => <PropertyCard key={p._id} property={p} onView={setSelected} />)}</div>
             )}
           </div>
-        </div>
-        <div className="w-full lg:w-80 xl:w-96 shrink-0">
-          <SidebarTopPosts accent="green" />
+          <SidebarTopPosts />
         </div>
       </div>
-
       {selected && <PropertyDetailsModal property={selected} onClose={() => setSelected(null)} />}
     </div>
   );

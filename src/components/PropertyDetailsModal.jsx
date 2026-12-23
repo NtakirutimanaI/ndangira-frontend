@@ -1,82 +1,30 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight } from './icons';
+import { Link } from 'react-router-dom';
+import { ArrowRight, X } from './icons';
 import { useLanguage } from '../context/LanguageContext';
+import { useDialog } from '../hooks/useDialog';
+import { localized } from '../utils/listing';
+import { Gallery, Badges, ContactPanel, Facts, Place } from './PropertyInfo';
 
 const PropertyDetailsModal = ({ property, onClose }) => {
-  const images = property?.images || [];
-  const [idx, setIdx] = useState(0);
-  const [zoom, setZoom] = useState(false);
   const { t, lang } = useLanguage();
-
-  useEffect(() => {
-    setIdx(0);
-    setZoom(false);
-  }, [property?._id]);
-
-  if (!property) return null;
-
-  const title = property.title;
-  const description = property.description;
-  const locationText = [property.area, property.city].filter(Boolean).join(', ');
-  const imgUrl = (img) => {
-    if (!img) return null;
-    if (img.startsWith('http')) return img;
-    // Local storage: images served at /uploads/filename
-    return `http://localhost:5000/uploads/${img}`;
-  };
-  const current = imgUrl(images[idx]);
-  const hasMulti = images.length > 1;
-  const prev = () => { setIdx((i) => (i - 1 + images.length) % images.length); setZoom(false); };
-  const next = () => { setIdx((i) => (i + 1) % images.length); setZoom(false); };
-
+  const ref = useDialog(onClose);
+  const title = localized(property, 'title', lang);
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-20 bg-black/50 overflow-y-auto">
-      <div className="bg-white border border-gray-200 shadow-xl w-full max-w-xl max-h-[80vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3 z-10">
-          <button onClick={onClose} className="inline-flex items-center gap-1 text-sm text-gray-700 hover:text-gray-900">
-            <ArrowLeft className="h-4 w-4" /> {t('property.back')}
-          </button>
-          <h3 className="text-base font-bold text-gray-900 truncate">{title}</h3>
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-gray-900/60 sm:items-center sm:p-6" onClick={onClose}>
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className="max-h-[94dvh] w-full max-w-5xl overflow-y-auto rounded-t-3xl bg-ivory outline-none sm:rounded-3xl">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-gray-200 bg-white px-5 py-3">
+          <Link to={`/listings/${property._id}`} className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-green-700 hover:underline">{t('property.openPage')}<ArrowRight className="h-4 w-4" /></Link>
+          <button type="button" onClick={onClose} aria-label={t('property.back')} className="grid h-11 w-11 place-items-center rounded-full hover:bg-gray-100"><X className="h-5 w-5" /></button>
         </div>
-        <div className="p-4 text-sm space-y-3">
-          <div className="relative h-48 bg-gray-100 overflow-hidden group">
-            {current ? (
-              <img
-                src={current}
-                alt={title}
-                onClick={() => setZoom((z) => !z)}
-                className={`w-full h-full ${zoom ? 'object-contain scale-150 cursor-zoom-out' : 'object-cover cursor-zoom-in'} transition-transform duration-200 origin-center`}
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">{t('property.noImage')}</div>
-            )}
-            {hasMulti && (
-              <>
-                <button onClick={prev} className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1.5 hover:bg-black/70" aria-label={t('property.prevImage')}>
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button onClick={next} className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1.5 hover:bg-black/70" aria-label={t('property.nextImage')}>
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-                <div className="absolute bottom-2 right-2 bg-black/60 text-white text-[11px] px-2 py-0.5">
-                  {idx + 1} / {images.length}
-                </div>
-              </>
-            )}
+        <div className="grid gap-6 p-5 lg:grid-cols-[1fr_300px] lg:p-7">
+          <div className="min-w-0">
+            <Gallery property={property} title={title} />
+            <h1 className="mb-2 mt-5 font-display text-2xl font-semibold">{title}</h1>
+            <Place property={property} />
+            <div className="mb-7 mt-3"><Badges property={property} /></div>
+            <Facts property={property} />
           </div>
-          <p className="text-[11px] text-gray-500">{current ? t('property.clickZoom') : ''}{hasMulti ? t('property.useArrows') : ''}</p>
-<div className="flex items-center gap-2 text-xs">
-            <span className="bg-green-100 text-green-700 px-2 py-0.5 font-medium capitalize">{({ house: t('search.house'), car: t('search.car'), plot: t('search.plot'), material: t('search.material') })[property.type] || property.type} · {property.transactionType === 'sale' ? t('dash.propForSale') : t('dash.propForRent')} · {property.condition === 'new' ? t('dash.propNew') : t('dash.propUsed')}</span>
-            <span className="text-gray-600">{locationText}</span>
-          </div>
-          <p className="text-gray-700">{description || t('property.noDescription')}</p>
-          <div className="grid grid-cols-2 gap-3">
-            <div><p className="text-gray-500 text-xs">{t('property.price')}</p><p className="font-semibold text-green-700">{property.price != null ? Number(property.price).toLocaleString() : '-'} {property.currency || 'RWF'}</p></div>
-            <div><p className="text-gray-500 text-xs">{t('property.address')}</p><p className="font-medium text-gray-900">{property.address || '—'}</p></div>
-            <div><p className="text-gray-500 text-xs">{t('property.phone')}</p><p className="font-medium text-gray-900">{property.contactPhone || '—'}</p></div>
-            <div><p className="text-gray-500 text-xs">{t('property.email')}</p><p className="font-medium text-gray-900 break-all">{property.contactEmail || '—'}</p></div>
-            <div className="col-span-2"><p className="text-gray-500 text-xs">{t('property.upi')}</p><p className="font-medium text-gray-900">{property.upi || '—'}</p></div>
-          </div>
+          <ContactPanel property={property} />
         </div>
       </div>
     </div>

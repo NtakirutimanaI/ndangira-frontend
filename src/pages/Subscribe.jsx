@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { Alert } from '../components/Alert';
 import { DollarSign, CreditCard, CheckCircle, Smartphone, Building, Landmark } from '../components/icons';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { useLanguage } from '../context/LanguageContext';
 
 const Subscribe = () => {
@@ -11,6 +12,7 @@ const Subscribe = () => {
   const [status, setStatus] = useState(null);
   const { user, login } = useAuth();
   const { t } = useLanguage();
+  usePageTitle(t('footer.plans'));
 
   const options = [
     { value: 'per-property', label: t('subscribe.perProperty'), amount: 2000, desc: t('subscribe.perPropertyDesc') },
@@ -52,14 +54,14 @@ const Subscribe = () => {
   const channelLabel = t(`subscribe.channel.${method}`) || selectedMethod.label;
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-28 pb-12 px-4">
+    <div className="page px-4">
       <div className="max-w-3xl mx-auto">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('subscribe.title')}</h1>
+        <h1 className="h-page mb-2">{t('subscribe.title')}</h1>
         <p className="text-gray-600 mb-8">{t('subscribe.subtitle')}</p>
 
         <div className="grid md:grid-cols-2 gap-4 mb-8">
           {options.map((o) => (
-            <button key={o.value} type="button" onClick={() => setType(o.value)} className={`p-6 rounded-xl border text-left hover:ring-2 hover:ring-green-500 transition ${type === o.value ? 'bg-green-50 border-green-600' : 'bg-white border-gray-200'}`}>
+            <button key={o.value} type="button" onClick={() => setType(o.value)} className={`p-6 rounded-2xl border text-left hover:ring-2 hover:ring-green-500 transition ${type === o.value ? 'bg-green-50 border-green-600' : 'bg-white border-gray-200'}`}>
               <DollarSign className="h-6 w-6 mb-3 text-green-600" />
               <h3 className="font-bold text-gray-900">{o.label}</h3>
               <p className="text-sm text-gray-500 mb-2">{o.desc}</p>
@@ -68,7 +70,7 @@ const Subscribe = () => {
           ))}
         </div>
 
-        <div className="bg-white p-6 md:p-8 rounded-xl shadow border border-gray-200">
+        <div className="bg-white card p-6 md:p-8">
           <h2 className="font-bold text-gray-900 mb-4">{t('subscribe.chooseMethod')}</h2>
           <div className="grid sm:grid-cols-2 gap-3 mb-6">
             {methods.map((m) => {
@@ -92,15 +94,15 @@ const Subscribe = () => {
             </span>
           </div>
 
-          <button onClick={initiate} className="w-full bg-green-600 text-white px-4 py-3 rounded-lg font-medium hover:bg-green-700 disabled:opacity-50" disabled={status?.type === 'pending'}>
+          <button onClick={initiate} className="btn btn-primary w-full" disabled={status?.type === 'pending'}>
             {status?.type === 'pending' ? t('subscribe.initiatedBtn') : t('subscribe.proceed')}
           </button>
 
           {status && status.type === 'pending' && (
-            <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded text-sm text-blue-800 space-y-2">
+            <div className="mt-4 p-4 bg-gold-50 border border-gold-200 rounded-2xl text-sm text-gold-800 space-y-2">
               <p><strong>{t('subscribe.initiated')}</strong> ({t('subscribe.ref')}: {status.paymentId}) {t('subscribe.via')} {selectedMethod.label}.</p>
               <p>{t('subscribe.completeOn', { channel: channelLabel })}</p>
-              <button onClick={() => confirm(status.paymentId)} className="inline-flex items-center gap-2 mt-1 bg-green-600 text-white px-4 py-2 rounded font-medium hover:bg-green-700">
+              <button onClick={() => confirm(status.paymentId)} className="btn btn-primary">
                 <CheckCircle className="h-4 w-4" /> {t('subscribe.confirmPaid')}
               </button>
             </div>

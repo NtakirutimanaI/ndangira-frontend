@@ -5,6 +5,7 @@ import api from '../services/api';
 import { Alert } from '../components/Alert';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { Plus, Building2, MapPin, Phone, Mail, Tag, User, CreditCard, CheckCircle2, CheckCircle, Clock, Home, X, Menu, Briefcase, Megaphone, Smartphone, Landmark } from '../components/icons';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { useLanguage } from '../context/LanguageContext';
 
 const emptyForm = {
@@ -17,6 +18,7 @@ const Dashboard = () => {
   const { t, lang: userLang } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
+  usePageTitle(t('nav.dashboard'));
   const [form, setForm] = useState(emptyForm);
   const [myProperties, setMyProperties] = useState([]);
   const [error, setError] = useState(null);
@@ -308,8 +310,8 @@ const handleSubmit = async (e) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-28 pb-16 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
+    <div className="app-panel min-h-screen bg-gray-50 pt-36 pb-16 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1216px] mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -384,7 +386,7 @@ const handleSubmit = async (e) => {
                       </div>
                       <div className="p-3 flex flex-col flex-1">
                         <h3 className="text-sm font-semibold text-gray-900 leading-tight line-clamp-2 mb-1">{(userLang === 'rw' && p.titleRw) ? p.titleRw : p.title}</h3>
-                        <p className="text-xs text-gray-600 capitalize mb-1">{({ house: t('search.house'), car: t('search.car'), plot: t('search.plot'), material: t('search.material') }[p.type] || p.type)} · {({ rent: 'For Rent', sale: 'For Sale', new: 'New', used: 'Used' }[p.category] || p.category)}</p>
+                        <p className="text-xs text-gray-600 capitalize mb-1">{({ house: t('search.house'), car: t('search.car'), plot: t('search.plot'), material: t('search.material') }[p.type] || p.type)} · {({ rent: 'For Rent', sale: 'For Sale', new: 'New', used: 'Used' }[p.transactionType || p.category] || p.category)}</p>
                         <div className="mb-2">{statusBadge(p)}</div>
                         <div className="text-xs text-gray-700 space-y-1 mb-2">
                           <div className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-gray-400" /><span className="truncate">{(userLang === 'rw' && p.locationRw) ? p.locationRw : [p.area, p.city].filter(Boolean).join(', ')}</span></div>
@@ -756,7 +758,7 @@ const handleSubmit = async (e) => {
         </div>
       )}
 
-      <footer className="mt-12 pt-8 border-t border-gray-200 bg-white">
+      <footer className="mx-auto mt-12 max-w-[1216px] border-t border-gray-200 pt-6">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <p className="text-xs text-gray-500">&copy; {new Date().getFullYear()} Isange by MAKE IT SOLUTIONS Ltd. All rights reserved.</p>
         </div>

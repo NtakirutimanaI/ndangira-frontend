@@ -1,12 +1,11 @@
-﻿import { useEffect, useMemo, useState, useRef } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../services/api';
+import { mediaUrl, sizedImage } from '../utils/media';
+import { useLanguage } from '../context/LanguageContext';
+import { Megaphone, ArrowRight } from './icons';
 
-const resolveMediaUrl = (url) => {
-  if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace('/api', '');
-  return `${apiUrl}${url}`;
-};
+const resolveMediaUrl = mediaUrl;
 
 const shuffle = (arr) => {
   const a = [...arr];
@@ -35,6 +34,7 @@ const AdvertiseBanner = () => {
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
   const videoRef = useRef(null);
+  const { t } = useLanguage();
 
   const loadInitialData = async () => {
     let mounted = true;
@@ -123,44 +123,35 @@ const AdvertiseBanner = () => {
   };
 
   const handleVideoError = () => {
-    console.warn('Brand video failed to load');
+    setBrandVideo(null);
   };
 
+  const adVideo = ads.flatMap((a) => (a.videos || []).map((v) => ({ src: mediaUrl(v), title: a.title || a.companyName })))[0];
+  const thumb = 'h-7 w-12 shrink-0 overflow-hidden rounded-md bg-white/10 ring-1 ring-white/20';
+
   return (
-    <div className="fixed top-0 left-0 right-0 z-[60] h-12 bg-gradient-to-r from-amber-600 via-orange-500 to-amber-600 text-white overflow-hidden border-b border-amber-700/30">
-      <div className="h-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 flex items-center gap-2 sm:gap-3">
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
-          <img src="/adds.png" alt="" className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 object-contain banner-text-animate" />
-          <span className="text-xs sm:text-sm md:text-base font-extrabold tracking-wide banner-text-animate whitespace-nowrap drop-shadow-sm truncate">Advertise Here</span>
-        </div>
-        <div className="flex-1 h-full py-1 flex items-center justify-end gap-2 overflow-hidden min-w-0">
-          {/* Permanent Brand Video Card - from Settings page */}
+    <div className="h-10 bg-green-900 text-white">
+      <div className="shell flex h-full items-center gap-3">
+        <Link to="/advertise" className="group flex min-w-0 flex-1 items-center gap-2.5 text-xs sm:text-[13px]">
+          <Megaphone className="h-4 w-4 text-gold-500" />
+          <span className="whitespace-nowrap font-semibold text-gold-400">{t('nav.advertise')}</span>
+          <span className="hidden truncate text-white/80 md:inline">{t('banner.text')}</span>
+          <ArrowRight className="h-3.5 w-3.5 text-gold-400 transition-transform group-hover:translate-x-0.5" />
+        </Link>
+        <div className="flex items-center gap-2">
           {brandVideo && (
-            <div className="h-[34px] w-[58px] sm:w-[82px] rounded overflow-hidden bg-white/20 border border-white/20 shadow-sm shrink-0 flex-shrink-0" title="Brand Video">
-              <video
-                ref={videoRef}
-                src={brandVideo}
-                type="video/mp4"
-                className="h-full w-full object-cover"
-                autoPlay
-                muted
-                playsInline
-                preload="metadata"
-                onEnded={handleVideoEnded}
-                onError={handleVideoError}
-              />
+            <div className={thumb}>
+              <video ref={videoRef} src={brandVideo} className="h-full w-full object-cover" autoPlay muted playsInline preload="metadata" aria-hidden="true" onEnded={handleVideoEnded} onError={handleVideoError} />
             </div>
           )}
-          {/* Rotating Images Card - from properties/jobs/ads */}
+          {adVideo && (
+            <Link to="/advertise" className={thumb} title={adVideo.title} aria-label={adVideo.title}>
+              <video src={adVideo.src} className="h-full w-full object-cover" autoPlay muted loop playsInline preload="metadata" />
+            </Link>
+          )}
           {currentImage && (
-            <div className={`h-[34px] w-[58px] sm:w-[82px] rounded overflow-hidden bg-white/20 border border-white/20 shadow-sm shrink-0 transition-opacity duration-400 ${visible ? 'opacity-100' : 'opacity-0'}`}>
-              {currentImage.image ? (
-                <img src={currentImage.image} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <div className="h-full w-full flex items-center justify-center text-[9px] sm:text-[10px] font-semibold text-white/95 bg-black/10 px-1 text-center leading-tight truncate">
-                  {currentImage.label}
-                </div>
-              )}
+            <div className={`${thumb} transition-opacity duration-300 ${visible ? 'opacity-100' : 'opacity-0'}`}>
+              <img src={sizedImage(currentImage.image, 120)} alt="" className="h-full w-full object-cover" />
             </div>
           )}
         </div>

@@ -3,7 +3,9 @@ import { useAuth } from '../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { Alert } from '../components/Alert';
-import { Mail, Lock, Eye, EyeOff, X } from '../components/icons';
+import { Mail, Lock, Eye, EyeOff } from '../components/icons';
+import AuthLayout, { AuthField } from '../components/AuthLayout';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { useLanguage } from '../context/LanguageContext';
 
 const Login = () => {
@@ -13,11 +15,7 @@ const Login = () => {
   const { login } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
-
-  const close = () => {
-    if (window.history.length > 2) navigate(-1);
-    else navigate('/');
-  };
+  usePageTitle(t('login.title'));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -36,76 +34,18 @@ const Login = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto" onClick={close} role="dialog" aria-modal="true" aria-label={t('login.title')}>
-      <div className="relative w-full max-w-md my-auto" onClick={(e) => e.stopPropagation()}>
-        <button type="button" onClick={close} className="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-white text-gray-600 hover:text-gray-900 shadow-lg border border-gray-200 flex items-center justify-center" aria-label={t('jobs.close')}>
-          <X className="h-4 w-4" />
-        </button>
-        <div className="overflow-y-auto rounded-2xl shadow-2xl border border-white/60 bg-white max-h-[90vh]">
-          <div className="p-6 sm:p-7 lg:p-8 flex flex-col">
-            <div className="mb-4 flex justify-center">
-              <Link to="/" onClick={close} className="inline-flex items-center">
-                <img src="/isangeLogo.png" alt="Isange - Aho ibyo ukeneye bihurira" className="h-10 sm:h-12 w-auto" />
-              </Link>
-            </div>
-            <div className="mb-5">
-              <p className="text-xs font-semibold text-green-600 uppercase tracking-wide mb-1.5">{t('login.accountLogin')}</p>
-              <h1 className="text-2xl font-bold text-gray-900">{t('login.signIn')}</h1>
-              <p className="text-gray-500 mt-1 text-sm">{t('login.subtitle')}</p>
-            </div>
-            {error && <Alert message={error} />}
-            <form onSubmit={handleSubmit} className="space-y-4 mt-1">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t('auth.email')}</label>
-                <div className="relative">
-                  <Mail className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    className="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2.5 text-sm bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-500 transition"
-                    required
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    placeholder={t('auth.emailPlaceholder')}
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t('auth.password')}</label>
-                <div className="relative">
-                  <Lock className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    className="w-full border border-gray-200 rounded-lg pl-9 pr-10 py-2.5 text-sm bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-500 transition"
-                    required
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    placeholder={t('login.passwordPlaceholder')}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-green-600 transition"
-                    aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-              <button type="submit" className="w-full bg-green-600 text-white px-4 py-2.5 rounded-lg font-semibold shadow-md shadow-green-600/20 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500/40 transition">
-                {t('login.submit')}
-              </button>
-            </form>
-            <p className="mt-5 text-center text-sm text-gray-600">
-              {t('login.noAccount')}{' '}
-              <Link to="/register" className="text-green-600 font-semibold hover:text-green-700 hover:underline">{t('login.createAccount')}</Link>
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <AuthLayout title={t('login.welcomeBack')} text={t('login.heroText')} points={[[t('login.trusted'), t('login.trustedDesc')], [t('login.allTypes'), t('login.allTypesDesc')], [t('login.direct'), t('home.owner3')]]}>
+      <h1 className="h-page">{t('login.signIn')}</h1>
+      <p className="mb-7 mt-2 text-sm text-gray-600">{t('login.subtitle')}</p>
+      {error && <Alert message={error} />}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <AuthField id="email" label={t('auth.email')} Icon={Mail} type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder={t('auth.emailPlaceholder')} />
+        <AuthField id="password" label={t('auth.password')} Icon={Lock} type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={t('login.passwordPlaceholder')} trailing={<button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center text-gray-500 hover:text-green-700" aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>} />
+        <button type="submit" className="btn btn-primary w-full">{t('login.submit')}</button>
+      </form>
+      <p className="mt-6 text-center text-sm text-gray-600">{t('login.noAccount')}{' '}<Link to="/register" className="font-semibold text-green-700 hover:underline">{t('login.createAccount')}</Link></p>
+    </AuthLayout>
   );
 };
 
 export default Login;
-
-
