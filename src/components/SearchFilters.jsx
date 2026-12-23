@@ -1,96 +1,74 @@
 import { useEffect, useState } from 'react';
-import { Search } from './icons';
-import api from '../services/api';
+import { Search, ChevronDown } from './icons';
 import { useLanguage } from '../context/LanguageContext';
+import { DISTRICTS, TYPES } from '../utils/listing';
 
-const defaultTransactionTypes = [
-  { slug: 'sale', name: 'search.forSale' },
-  { slug: 'rent', name: 'search.forRent' },
-];
+export const EMPTY_FILTERS = { q: '', area: '', type: '', transactionType: '', condition: '', maxPrice: '' };
+export const PRICE_STEPS = [100000, 500000, 1000000, 5000000, 20000000, 50000000, 100000000, 200000000];
+export const priceStep = (n) => `${Number(n).toLocaleString('en-US')} RWF`;
 
-const defaultConditions = [
-  { slug: 'new', name: 'search.new' },
-  { slug: 'used', name: 'search.used' },
-];
+export const Select = ({ label, id, children, ...props }) => (
+  <div>
+    <label htmlFor={id} className="label">{label}</label>
+    <div className="relative">
+      <select id={id} className="field appearance-none pr-9" {...props}>{children}</select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+    </div>
+  </div>
+);
 
-const SearchFilters = ({ onSearch }) => {
-  const [area, setArea] = useState('');
-  const [type, setType] = useState('');
-  const [transactionType, setTransactionType] = useState('');
-  const [condition, setCondition] = useState('');
-  const [transactionTypes, setTransactionTypes] = useState(defaultTransactionTypes);
-  const [conditions, setConditions] = useState(defaultConditions);
+// `compact` is the home hero version, which leaves out the condition field.
+const SearchFilters = ({ onSearch, initial, compact }) => {
   const { t } = useLanguage();
-
-  useEffect(() => {
-    api.get('/categories').then((res) => {
-      const list = res.data?.data || [];
-      if (list.length) {
-        const apiCats = list.map((c) => ({ slug: c.slug || c.name, name: c.name }));
-        // Merge with defaults for transaction types
-        const mergedTypes = [...defaultTransactionTypes];
-        apiCats.forEach((ac) => {
-          if (['sale', 'rent'].includes(ac.slug) && !mergedTypes.some((dc) => dc.slug === ac.slug)) mergedTypes.push(ac);
-        });
-        setTransactionTypes(mergedTypes);
-        // Merge with defaults for conditions
-        const mergedConditions = [...defaultConditions];
-        apiCats.forEach((ac) => {
-          if (['new', 'used'].includes(ac.slug) && !mergedConditions.some((dc) => dc.slug === ac.slug)) mergedConditions.push(ac);
-        });
-        setConditions(mergedConditions);
-      }
-    }).catch(() => {});
-  }, []);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSearch({ area, type, transactionType, condition });
-  };
+  const [form, setForm] = useState({ ...EMPTY_FILTERS, ...initial });
+  const key = JSON.stringify(initial || {});
+  useEffect(() => { setForm({ ...EMPTY_FILTERS, ...JSON.parse(key) }); }, [key]);
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const places = form.area && !DISTRICTS.includes(form.area) ? [form.area, ...DISTRICTS] : DISTRICTS;
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-4 shadow border border-gray-200">
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">{t('search.area')}</label>
-          <input className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" placeholder={t('search.areaPlaceholder')} value={area} onChange={(e) => setArea(e.target.value)} />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">{t('search.type')}</label>
-          <select className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" value={type} onChange={(e) => setType(e.target.value)}>
+    <form role="search" onSubmit={(e) => { e.preventDefault(); onSearch(form); }} className="rounded-3xl border border-gray-200 bg-white p-4 text-left shadow-lift sm:p-5">
+      <div className={`grid gap-3 sm:grid-cols-2 ${compact ? 'lg:grid-cols-[1fr_1fr_1fr_1.2fr_auto]' : 'lg:grid-cols-4'} lg:items-end`}>
+        {!compact && <div className="sm:col-span-2"><Keyword t={t} value={form.q} onChange={set('q')} /></div>}
+        <Select id="f-type" label={t('search.category')} value={form.type} onChange={set('type')}>
+          <option value="">{t('search.all')}</option>
+          {TYPES.map((x) => <option key={x.key} value={x.key}>{t(x.plural)}</option>)}
+        </Select>
+        <Select id="f-area" label={t('property.location')} value={form.area} onChange={set('area')}>
+          <option value="">{t('home.anyLocation')}</option>
+          {places.map((d) => <option key={d} value={d}>{d}</option>)}
+        </Select>
+        <Select id="f-deal" label={t('search.transaction')} value={form.transactionType} onChange={set('transactionType')}>
+          <option value="">{t('search.all')}</option>
+          <option value="sale">{t('search.forSale')}</option>
+          <option value="rent">{t('search.forRent')}</option>
+          <option value="lease">{t('search.forLease')}</option>
+        </Select>
+        {!compact && (
+          <Select id="f-cond" label={t('search.condition')} value={form.condition} onChange={set('condition')}>
             <option value="">{t('search.all')}</option>
-            <option value="house">{t('search.house')}</option>
-            <option value="car">{t('search.car')}</option>
-            <option value="plot">{t('search.plot')}</option>
-            <option value="material">{t('search.material')}</option>
-          </select>
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">{t('search.transaction')}</label>
-          <select className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" value={transactionType} onChange={(e) => setTransactionType(e.target.value)}>
-            <option value="">{t('search.all')}</option>
-            {transactionTypes.map((c) => (
-              <option key={c.slug} value={c.slug}>{t(c.name)}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">{t('search.condition')}</label>
-          <select className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" value={condition} onChange={(e) => setCondition(e.target.value)}>
-            <option value="">{t('search.all')}</option>
-            {conditions.map((c) => (
-              <option key={c.slug} value={c.slug}>{t(c.name)}</option>
-            ))}
-          </select>
-        </div>
-        <div className="flex items-end">
-          <button className="w-full bg-green-600 text-white px-4 py-2 text-sm font-medium hover:bg-green-700 flex items-center justify-center gap-2">
-            <Search className="h-4 w-4" /> {t('search.button')}
-          </button>
-        </div>
+            <option value="new">{t('search.new')}</option>
+            <option value="used">{t('search.used')}</option>
+          </Select>
+        )}
+        {!compact && (
+          <Select id="f-max" label={t('search.maxPrice')} value={form.maxPrice} onChange={set('maxPrice')}>
+            <option value="">{t('search.anyPrice')}</option>
+            {PRICE_STEPS.map((n) => <option key={n} value={n}>{priceStep(n)}</option>)}
+          </Select>
+        )}
+        {compact && <Keyword t={t} value={form.q} onChange={set('q')} />}
+        <button type="submit" className="btn btn-gold sm:col-span-2 lg:col-span-1"><Search className="h-4 w-4" />{t('search.button')}</button>
       </div>
     </form>
   );
 };
+
+const Keyword = ({ t, ...props }) => (
+  <div>
+    <label htmlFor="f-q" className="label">{t('home.keyword')}</label>
+    <input id="f-q" type="search" className="field" placeholder={t('home.keywordPlaceholder')} {...props} />
+  </div>
+);
 
 export default SearchFilters;

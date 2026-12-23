@@ -128,9 +128,11 @@ function detectIntent(input, lang) {
   return bestScore >= 10 ? bestIntent : 'default';
 }
 
-function Modal({ isOpen, onClose, title, children }) {
-  if (!isOpen) return null;
+function Modal({ isOpen, ...props }) {
+  return isOpen ? <ModalWindow {...props} /> : null;
+}
 
+function ModalWindow({ onClose, title, children }) {
   const modalRef = useRef(null);
   const [position, setPosition] = useState({ x: 50, y: 50 });
   const [isDragging, setIsDragging] = useState(false);
@@ -197,7 +199,7 @@ function Modal({ isOpen, onClose, title, children }) {
         onMouseDown={handleMouseDown}
         onTouchStart={handleMouseDown}
       >
-        <div className="bg-orange-500 text-white p-4 rounded-t-2xl flex items-center justify-between cursor-move select-none touch-none">
+        <div className="bg-green-700 text-white p-4 rounded-t-2xl flex items-center justify-between cursor-move select-none touch-none">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center"><Sparkles className="w-4 h-4 text-white"/></div>
             <p className="font-semibold text-sm truncate">{title}</p>
@@ -261,9 +263,9 @@ const FloatingActions = () => {
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  const handleSend = () => {
-    if (!input.trim()) return;
-    const userMessage = input;
+  const handleSend = (preset) => {
+    const userMessage = typeof preset === 'string' ? preset : input;
+    if (!userMessage.trim()) return;
     setMessages(prev => [...prev, { text: userMessage, sender: 'user' }]);
     setInput('');
     setIsTyping(true);
@@ -287,17 +289,17 @@ const FloatingActions = () => {
 
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 sm:bottom-8 sm:right-8">
-        <button onClick={() => { setShowWhatsApp(false); setShowChatbot(true); }} className="w-11 h-11 sm:w-12 sm:h-12 bg-orange-500 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-orange-600 transition-all hover:scale-105 active:scale-95" title="AI Assistant" aria-label="AI Assistant"><MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 text-white" /></button>
+      <div className={`${showScrollTop ? '' : 'max-sm:hidden'} fixed bottom-6 right-4 z-30 flex flex-col items-end gap-3 sm:bottom-8 sm:right-8`}>
+        <button onClick={() => { setShowWhatsApp(false); setShowChatbot(true); }} className="w-11 h-11 sm:w-12 sm:h-12 bg-green-700 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-green-800 transition-all hover:scale-105 active:scale-95" title="AI Assistant" aria-label="AI Assistant"><MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 text-white" /></button>
         <button onClick={() => { setShowChatbot(false); setWhatsAppMode(null); setShowWhatsApp(true); }} className="w-11 h-11 sm:w-12 sm:h-12 bg-[#25D366] text-white rounded-full shadow-lg flex items-center justify-center hover:bg-[#1DB954] transition-all hover:scale-105 active:scale-95" title="WhatsApp" aria-label="WhatsApp"><Phone className="w-5 h-5 sm:w-6 sm:h-6 text-white" /></button>
-        {showScrollTop && <button onClick={scrollToTop} className="w-11 h-11 sm:w-12 sm:h-12 bg-gray-800 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-700 transition-all hover:scale-105 active:scale-95" title="Back to Top" aria-label="Back to Top"><ArrowUp className="w-5 h-5 sm:w-6 sm:h-6 text-white" /></button>}
+        {showScrollTop && <button onClick={scrollToTop} className="w-11 h-11 sm:w-12 sm:h-12 bg-white border border-gray-200 text-gray-800 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition-all hover:scale-105 active:scale-95" title="Back to Top" aria-label="Back to Top"><ArrowUp className="w-5 h-5" /></button>}
       </div>
 
       <Modal isOpen={showChatbot} onClose={() => setShowChatbot(false)} title="Isange AI">
         <div className="space-y-2">
           {messages.map((msg, i) => (
             <div key={i} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[80%] px-3 py-2 rounded-2xl text-xs ${msg.sender === 'user' ? 'bg-orange-500 text-white rounded-br-none' : 'bg-gray-100 text-gray-900 rounded-bl-none'}`}>
+              <div className={`max-w-[80%] px-3 py-2 rounded-2xl text-xs ${msg.sender === 'user' ? 'bg-green-700 text-white rounded-br-none' : 'bg-gray-100 text-gray-900 rounded-bl-none'}`}>
                 <p className="whitespace-pre-wrap">{msg.text}</p>
               </div>
             </div>
@@ -306,8 +308,8 @@ const FloatingActions = () => {
           <div ref={messagesEndRef} />
         </div>
         <div className="p-4 border-t border-gray-100 bg-white flex-shrink-0">
-          <div className="flex gap-1.5 mb-2 flex-wrap">{quickReplies.map(reply => <button key={reply} onClick={()=>{setInput(reply);handleSend();}} className="px-2.5 py-1 text-[11px] bg-orange-50 text-orange-700 rounded-full hover:bg-orange-100 transition whitespace-nowrap">{reply}</button>)}</div>
-          <div className="flex gap-2"><input type="text" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={handleKeyDown} placeholder="Type..." className="flex-1 px-3 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" /><button type="button" onClick={handleSend} disabled={!input.trim()||isTyping} className="w-9 h-9 bg-orange-500 text-white rounded-full flex items-center justify-center hover:bg-orange-600 transition disabled:opacity-50"><Send className="w-4 h-4 text-white"/></button></div>
+          <div className="flex gap-1.5 mb-2 flex-wrap">{quickReplies.map(reply => <button key={reply} onClick={()=>{handleSend(reply);}} className="px-2.5 py-1 text-[11px] bg-orange-50 text-orange-700 rounded-full hover:bg-orange-100 transition whitespace-nowrap">{reply}</button>)}</div>
+          <div className="flex gap-2"><input type="text" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={handleKeyDown} placeholder="Type..." className="flex-1 px-3 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" /><button type="button" onClick={handleSend} disabled={!input.trim()||isTyping} className="w-9 h-9 bg-green-700 text-white rounded-full flex items-center justify-center hover:bg-green-800 transition disabled:opacity-50"><Send className="w-4 h-4 text-white"/></button></div>
         </div>
       </Modal>
 

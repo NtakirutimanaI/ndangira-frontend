@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Megaphone, ExternalLink, Calendar, PlayCircle, ChevronLeft, ChevronRight } from '../components/icons';
+import { Link } from 'react-router-dom';
+import { Megaphone, ExternalLink, ArrowRight, PlayCircle, ChevronLeft, ChevronRight } from '../components/icons';
 import api from '../services/api';
 import { LoadingSpinner } from '../components/LoadingSpinner';
+import { Alert } from '../components/Alert';
+import EmptyState from '../components/EmptyState';
+import { mediaUrl } from '../utils/media';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { useLanguage } from '../context/LanguageContext';
 
-const API_BASE = 'http://localhost:5000';
-
-const resolveMediaUrl = (url) => {
-  if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  return `${API_BASE}${url}`;
-};
+const resolveMediaUrl = mediaUrl;
 
 const toEmbedUrl = (url) => {
   if (!url) return '';
@@ -58,8 +57,8 @@ const VideoThumb = ({ slide, active }) => {
   const company = slide.ad?.companyName || '';
 
   return (
-    <div className={`w-full flex gap-2 p-1.5 rounded-lg transition text-left ${active ? 'bg-gray-800' : 'hover:bg-gray-900'}`}>
-      <div className="relative w-28 sm:w-32 aspect-video bg-gray-800 rounded overflow-hidden shrink-0 border border-gray-700">
+    <div className={`w-full flex gap-2 p-1.5 rounded-lg transition text-left ${active ? 'bg-green-50' : 'hover:bg-gray-50'}`}>
+      <div className="relative w-28 sm:w-32 aspect-video bg-gray-800 rounded overflow-hidden shrink-0">
         {thumb ? (
           <img src={thumb} alt="" className="w-full h-full object-cover" />
         ) : slide.type === 'file' ? (
@@ -74,8 +73,8 @@ const VideoThumb = ({ slide, active }) => {
         </div>
       </div>
       <div className="min-w-0 flex-1 py-0.5">
-        <p className={`text-xs sm:text-sm font-medium leading-snug line-clamp-2 ${active ? 'text-amber-400' : 'text-white'}`}>{title}</p>
-        <p className="text-[11px] text-gray-400 mt-0.5 truncate">{company}</p>
+        <p className={`text-xs sm:text-sm font-medium leading-snug line-clamp-2 ${active ? 'text-green-700' : 'text-gray-900'}`}>{title}</p>
+        <p className="text-xs text-gray-600 mt-0.5 truncate">{company}</p>
       </div>
     </div>
   );
@@ -88,6 +87,7 @@ const Advertise = () => {
   const [idx, setIdx] = useState(0);
   const [visible, setVisible] = useState(true);
   const { t } = useLanguage();
+  usePageTitle(t('nav.advertise'));
 
   useEffect(() => {
     (async () => {
@@ -145,29 +145,38 @@ const Advertise = () => {
   const current = slides[idx % (slides.length || 1)];
 
   return (
-    <div className="min-h-screen bg-gray-950 pt-32 pb-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center gap-2 text-white mb-4">
-          <Megaphone className="h-5 w-5 text-amber-400" />
-          <h1 className="text-lg sm:text-xl font-bold">{t('ads.featured')}</h1>
-        </div>
+    <div className="page">
+      <div className="shell">
+        <section className="mb-14 grid overflow-hidden rounded-3xl bg-green-700 text-white lg:grid-cols-[1.5fr_1fr]">
+          <div className="p-7 sm:p-10">
+            <h1 className="h-page text-white">{t('home.adTitle')}</h1>
+            <p className="mt-3 max-w-xl text-white/85">{t('home.adSub')}</p>
+            <div className="mt-7 grid gap-5 sm:grid-cols-2">
+              {[1, 2, 3, 4].map((n) => <div key={n}><h2 className="font-sans font-semibold text-gold-400">{t(`home.ad${n}`)}</h2><p className="mt-0.5 text-sm text-white/85">{t(`home.ad${n}d`)}</p></div>)}
+            </div>
+          </div>
+          <div className="bg-green-800 p-7 sm:p-10">
+            <p className="text-sm text-white/80">{t('home.adFrom')}</p>
+            <p className="font-display text-4xl font-semibold text-gold-500">5,000 RWF</p>
+            <div className="mt-3 flex flex-wrap gap-2">{['monthly', 'yearly', 'custom'].map((k) => <span key={k} className="pill border border-white/30">{t(`home.${k}`)}</span>)}</div>
+            <h2 className="mt-7 font-sans text-sm font-semibold">{t('ads.how')}</h2>
+            <ol className="mt-2 list-inside list-decimal space-y-1.5 text-sm text-white/85">{[1, 2, 3].map((n) => <li key={n}>{t(`ads.step${n}`)}</li>)}</ol>
+            <Link to="/dashboard" className="btn btn-gold mt-7">{t('home.adCta')}<ArrowRight className="h-4 w-4" /></Link>
+          </div>
+        </section>
+        <h2 className="h-section">{t('ads.featured')}</h2>
+        <p className="mb-6 mt-2 text-gray-600">{t('ads.subtitle')}</p>
 
-        {error && <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</div>}
+        {error && <Alert message={error} />}
 
         {loading ? (
           <div className="py-20 flex justify-center"><LoadingSpinner /></div>
         ) : slides.length === 0 ? (
-          <div className="py-20 flex items-center justify-center">
-            <div className="text-center text-gray-400 max-w-md">
-              <Megaphone className="h-14 w-14 mx-auto mb-3 text-amber-500/50" />
-              <p className="font-medium text-white mb-1">{t('ads.none')}</p>
-              <p className="text-sm">No ad videos available yet. Add YouTube, TikTok, Instagram, LinkedIn links or upload short videos from the Dashboard.</p>
-            </div>
-          </div>
+          <EmptyState Icon={Megaphone} text={`${t('ads.none')} ${t('ads.noneHint')}`} />
         ) : (
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="flex-1 min-w-0">
-              <div className="relative w-full max-w-2xl mx-auto aspect-video bg-black rounded-xl overflow-hidden border border-gray-800 shadow-xl">
+              <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-card">
                 <div className={`absolute inset-0 transition-opacity duration-300 ${visible ? 'opacity-100' : 'opacity-0'}`}>
                   {current?.type === 'file' ? (
                     <video key={current.key} src={current.src} className="w-full h-full object-contain bg-black" controls autoPlay muted playsInline />
@@ -177,23 +186,23 @@ const Advertise = () => {
                     <div className="w-full h-full flex flex-col items-center justify-center bg-gray-900 text-center p-6">
                       <PlayCircle className="h-14 w-14 text-amber-400 mb-3" />
                       <p className="text-white font-semibold mb-3">{current.ad?.title || 'Video'}</p>
-                      <a href={current.src} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-black px-4 py-2 rounded-lg text-sm font-semibold">Open Video <ExternalLink className="h-4 w-4" /></a>
+                      <a href={current.src} target="_blank" rel="noreferrer" className="btn btn-gold">{t('ads.openVideo')} <ExternalLink className="h-4 w-4" /></a>
                     </div>
                   ) : null}
                 </div>
                 {slides.length > 1 && (
                   <>
-                    <button onClick={() => go(-1)} className="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center border border-white/20" aria-label="Previous"><ChevronLeft className="h-4 w-4" /></button>
-                    <button onClick={() => go(1)} className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center border border-white/20" aria-label="Next"><ChevronRight className="h-4 w-4" /></button>
+                    <button onClick={() => go(-1)} className="absolute left-2 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/90 hover:bg-white text-gray-900 flex items-center justify-center shadow" aria-label="Previous"><ChevronLeft className="h-4 w-4" /></button>
+                    <button onClick={() => go(1)} className="absolute right-2 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/90 hover:bg-white text-gray-900 flex items-center justify-center shadow" aria-label="Next"><ChevronRight className="h-4 w-4" /></button>
                   </>
                 )}
               </div>
 
-              <div className="max-w-2xl mx-auto mt-3">
-                <h2 className="text-white text-base sm:text-lg font-bold leading-tight">{current?.ad?.title}</h2>
+              <div className="mt-4">
+                <h2 className="text-2xl font-semibold">{current?.ad?.title}</h2>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   {current?.ad?.targetUrl && (
-                    <a href={current.ad.targetUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-black px-3 py-1.5 rounded text-xs font-semibold">
+                    <a href={current.ad.targetUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
                       {t('ads.visit')} <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   )}
@@ -202,10 +211,10 @@ const Advertise = () => {
             </div>
 
             <aside className="w-full lg:w-80 xl:w-96 shrink-0">
-              <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
-                <div className="px-3 py-2 border-b border-gray-800 flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-white">Videos</h3>
-                  <span className="text-xs text-gray-400">{idx + 1}/{slides.length}</span>
+              <div className="card overflow-hidden">
+                <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">{t('ads.videos')}</h3>
+                  <span className="text-xs tabular-nums text-gray-600">{idx + 1}/{slides.length}</span>
                 </div>
                 <div className="max-h-[70vh] overflow-y-auto p-1.5 space-y-1">
                   {slides.map((s, i) => (

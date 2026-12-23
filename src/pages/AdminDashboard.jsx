@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { Alert } from '../components/Alert';
+import ThemePicker from '../components/ThemePicker';
 import {
   LayoutDashboard, Users, Building2, Shield, CheckCircle2, XCircle,
   Home, CreditCard, FileText, Settings, Plus, Search, Phone, Mail, LogOut,
@@ -33,6 +35,7 @@ const sidebarLinks = [
 
 const AdminDashboard = () => {
   const { t } = useLanguage();
+  usePageTitle(t('nav.admin'));
   const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [users, setUsers] = useState([]);
@@ -418,7 +421,7 @@ const AdminDashboard = () => {
     paidAds: ads.filter(a => a.paymentStatus === 'paid').length,
   };
 
-  const chartColors = ['#16a34a', '#22c55e', '#86efac', '#f59e0b', '#3b82f6', '#8b5cf6', '#ef4444', '#64748b', '#14b8a6'];
+  const chartColors = ['rgb(var(--green-600))', 'rgb(var(--green-400))', 'rgb(var(--green-200))', 'rgb(var(--gold-500))', 'rgb(var(--green-400))', 'rgb(var(--gold-700))', '#B4483C', 'rgb(var(--gray-500))', 'rgb(var(--green-300))'];
 
   const SimpleBarChart = ({ title, data, valueSuffix = '' }) => {
     const max = Math.max(1, ...data.map((d) => d.value || 0));
@@ -455,7 +458,7 @@ const AdminDashboard = () => {
       const end = (acc / total) * 100;
       return `${d.color || chartColors[i % chartColors.length]} ${start}% ${end}%`;
     });
-    const gradient = stops.length ? `conic-gradient(${stops.join(', ')})` : 'conic-gradient(#e5e7eb 0% 100%)';
+    const gradient = stops.length ? `conic-gradient(${stops.join(', ')})` : 'conic-gradient(rgb(var(--gray-200)) 0% 100%)';
     return (
       <div className="bg-white p-3 shadow border border-gray-200">
         <h3 className="text-xs font-semibold text-gray-900 mb-2">{title}</h3>
@@ -492,32 +495,32 @@ const AdminDashboard = () => {
     ads.forEach((a) => { adStatusCounts[a.status || 'pending'] = (adStatusCounts[a.status || 'pending'] || 0) + 1; });
 
     const overviewBars = [
-      { label: t('admin.users'), value: stats.totalUsers, color: '#16a34a' },
-      { label: t('admin.properties'), value: stats.totalProperties, color: '#3b82f6' },
-      { label: t('nav.jobs'), value: stats.totalJobs, color: '#8b5cf6' },
-      { label: t('admin.ads'), value: stats.totalAds, color: '#f59e0b' },
+      { label: t('admin.users'), value: stats.totalUsers, color: 'rgb(var(--green-600))' },
+      { label: t('admin.properties'), value: stats.totalProperties, color: 'rgb(var(--green-400))' },
+      { label: t('nav.jobs'), value: stats.totalJobs, color: 'rgb(var(--gold-700))' },
+      { label: t('admin.ads'), value: stats.totalAds, color: 'rgb(var(--gold-500))' },
     ];
     const propertyStatusPie = [
-      { label: t('admin.published'), value: stats.publishedProperties, color: '#16a34a' },
-      { label: t('admin.pendingApproval'), value: stats.pendingProperties, color: '#f59e0b' },
+      { label: t('admin.published'), value: stats.publishedProperties, color: 'rgb(var(--green-600))' },
+      { label: t('admin.pendingApproval'), value: stats.pendingProperties, color: 'rgb(var(--gold-500))' },
     ];
     const userVerifyPie = [
-      { label: t('admin.verified'), value: stats.verifiedUsers, color: '#16a34a' },
-      { label: t('admin.unverified'), value: stats.unverifiedUsers, color: '#94a3b8' },
+      { label: t('admin.verified'), value: stats.verifiedUsers, color: 'rgb(var(--green-600))' },
+      { label: t('admin.unverified'), value: stats.unverifiedUsers, color: 'rgb(var(--gray-400))' },
     ];
     const paymentPie = [
-      { label: t('admin.paid'), value: stats.completedPayments, color: '#16a34a' },
-      { label: t('admin.pendingOther'), value: stats.pendingPayments, color: '#f59e0b' },
+      { label: t('admin.paid'), value: stats.completedPayments, color: 'rgb(var(--green-600))' },
+      { label: t('admin.pendingOther'), value: stats.pendingPayments, color: 'rgb(var(--gold-500))' },
     ];
     const jobsPie = [
-      { label: t('admin.pending'), value: jobStatusCounts.pending || 0, color: '#f59e0b' },
-      { label: t('admin.approved'), value: jobStatusCounts.approved || 0, color: '#16a34a' },
-      { label: t('admin.rejected'), value: jobStatusCounts.rejected || 0, color: '#ef4444' },
+      { label: t('admin.pending'), value: jobStatusCounts.pending || 0, color: 'rgb(var(--gold-500))' },
+      { label: t('admin.approved'), value: jobStatusCounts.approved || 0, color: 'rgb(var(--green-600))' },
+      { label: t('admin.rejected'), value: jobStatusCounts.rejected || 0, color: '#B4483C' },
     ];
     const adsPie = [
-      { label: t('admin.pending'), value: adStatusCounts.pending || 0, color: '#f59e0b' },
-      { label: t('admin.approved'), value: adStatusCounts.approved || 0, color: '#16a34a' },
-      { label: t('admin.rejected'), value: adStatusCounts.rejected || 0, color: '#ef4444' },
+      { label: t('admin.pending'), value: adStatusCounts.pending || 0, color: 'rgb(var(--gold-500))' },
+      { label: t('admin.approved'), value: adStatusCounts.approved || 0, color: 'rgb(var(--green-600))' },
+      { label: t('admin.rejected'), value: adStatusCounts.rejected || 0, color: '#B4483C' },
     ];
     const propertyTypeBars = Object.entries(typeCounts).map(([label, value], i) => ({ label: label.charAt(0).toUpperCase() + label.slice(1), value, color: chartColors[i % chartColors.length] }));
     const propertyCategoryBars = Object.entries(categoryCounts).map(([label, value], i) => ({ label, value, color: chartColors[(i + 2) % chartColors.length] })).sort((a,b) => b.value - a.value).slice(0, 8);
@@ -730,7 +733,7 @@ const AdminDashboard = () => {
                     <td className="py-3 px-3 font-medium text-gray-900">{p.title}</td>
                     <td className="py-3 px-3">{p.owner?.name || 'Unknown'}</td>
                     <td className="py-3 px-3">{p.price ? p.price.toLocaleString() : 'N/A'} {p.currency || 'RWF'}</td>
-                    <td className="py-3 px-3">{p.area || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â'}</td>
+                    <td className="py-3 px-3">{p.area || '—'}</td>
                     <td className="py-3 px-3">
                       {p.isPublished ? (
                         <span className="flex items-center gap-1 text-green-600 text-xs"><CheckCircle2 className="h-3.5 w-3.5" /> {t('admin.published')}</span>
@@ -872,7 +875,7 @@ const AdminDashboard = () => {
   const renderReports = () => {
     const applied = reportApplied;
     const d = reportSummary || {};
-    const fmt = (v) => (v ? new Date(v).toLocaleString() : 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â');
+    const fmt = (v) => (v ? new Date(v).toLocaleString() : '—');
     const typeLabel = { summary: t('admin.summary'), users: t('admin.users'), properties: t('admin.properties'), payments: t('admin.payments'), categories: t('admin.categories'), jobs: t('nav.jobs'), ads: t('admin.ads'), subscribers: 'Subscribers', all: 'All (Summary + Details)' };
     const c = d.counts || {};
     const summaryMetrics = [
@@ -1010,7 +1013,7 @@ const AdminDashboard = () => {
                     <tbody>
                       {(d.users || []).length === 0 ? <tr><td colSpan="6" className="py-6 text-center text-gray-500">{t('admin.noUsersRange')}</td></tr> :
                         (d.users || []).map((u) => (
-                          <tr key={u._id} className="border-b last:border-0"><td className="px-4 py-2">{u.name}</td><td className="px-4 py-2">{u.email}</td><td className="px-4 py-2">{u.phone || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â'}</td><td className="px-4 py-2 capitalize">{u.role}</td><td className="px-4 py-2">{u.isVerified ? 'Yes' : 'No'}</td><td className="px-4 py-2">{fmt(u.createdAt)}</td></tr>
+                          <tr key={u._id} className="border-b last:border-0"><td className="px-4 py-2">{u.name}</td><td className="px-4 py-2">{u.email}</td><td className="px-4 py-2">{u.phone || '—'}</td><td className="px-4 py-2 capitalize">{u.role}</td><td className="px-4 py-2">{u.isVerified ? 'Yes' : 'No'}</td><td className="px-4 py-2">{fmt(u.createdAt)}</td></tr>
                         ))}
                     </tbody>
                   </table>
@@ -1027,7 +1030,7 @@ const AdminDashboard = () => {
                     <tbody>
                       {(d.properties || []).length === 0 ? <tr><td colSpan="7" className="py-6 text-center text-gray-500">{t('admin.noPropsRange')}</td></tr> :
                         (d.properties || []).map((p) => (
-                          <tr key={p._id} className="border-b last:border-0"><td className="px-4 py-2 font-medium">{p.title}</td><td className="px-4 py-2">{p.owner?.name || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â'}</td><td className="px-4 py-2 capitalize">{p.type}</td><td className="px-4 py-2">{p.category}</td><td className="px-4 py-2">{p.price != null ? `${Number(p.price).toLocaleString()} ${p.currency || 'RWF'}` : 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â'}</td><td className="px-4 py-2">{p.isPublished ? t('admin.published') + '' : 'Pending'}</td><td className="px-4 py-2">{fmt(p.createdAt)}</td></tr>
+                          <tr key={p._id} className="border-b last:border-0"><td className="px-4 py-2 font-medium">{p.title}</td><td className="px-4 py-2">{p.owner?.name || '—'}</td><td className="px-4 py-2 capitalize">{p.type}</td><td className="px-4 py-2">{p.category}</td><td className="px-4 py-2">{p.price != null ? `${Number(p.price).toLocaleString()} ${p.currency || 'RWF'}` : '—'}</td><td className="px-4 py-2">{p.isPublished ? t('admin.published') + '' : 'Pending'}</td><td className="px-4 py-2">{fmt(p.createdAt)}</td></tr>
                         ))}
                     </tbody>
                   </table>
@@ -1044,7 +1047,7 @@ const AdminDashboard = () => {
                     <tbody>
                       {(d.payments || []).length === 0 ? <tr><td colSpan="7" className="py-6 text-center text-gray-500">{t('admin.noPaymentsRange')}</td></tr> :
                         (d.payments || []).map((p) => (
-                          <tr key={p._id} className="border-b last:border-0"><td className="px-4 py-2">{p.user?.name || p.user?.email || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â'}</td><td className="px-4 py-2">{p.property?.title || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â'}</td><td className="px-4 py-2">{p.type}</td><td className="px-4 py-2">{Number(p.amount || 0).toLocaleString()} {p.currency || 'RWF'}</td><td className="px-4 py-2 capitalize">{p.status}</td><td className="px-4 py-2">{p.method || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â'}</td><td className="px-4 py-2">{fmt(p.createdAt)}</td></tr>
+                          <tr key={p._id} className="border-b last:border-0"><td className="px-4 py-2">{p.user?.name || p.user?.email || '—'}</td><td className="px-4 py-2">{p.property?.title || '—'}</td><td className="px-4 py-2">{p.type}</td><td className="px-4 py-2">{Number(p.amount || 0).toLocaleString()} {p.currency || 'RWF'}</td><td className="px-4 py-2 capitalize">{p.status}</td><td className="px-4 py-2">{p.method || '—'}</td><td className="px-4 py-2">{fmt(p.createdAt)}</td></tr>
                         ))}
                     </tbody>
                   </table>
@@ -1078,7 +1081,7 @@ const AdminDashboard = () => {
                     <tbody>
                       {(d.jobs || []).length === 0 ? <tr><td colSpan="8" className="py-6 text-center text-gray-500">{t('admin.noJobsRange')}</td></tr> :
                         (d.jobs || []).map((j) => (
-                          <tr key={j._id} className="border-b last:border-0"><td className="px-4 py-2 font-medium">{j.title}</td><td className="px-4 py-2">{j.company}</td><td className="px-4 py-2">{j.location}</td><td className="px-4 py-2">{j.type}</td><td className="px-4 py-2 capitalize">{j.paymentStatus || 'unpaid'}{j.amount != null ? ` (${Number(j.amount).toLocaleString()} ${j.currency || 'RWF'})` : ''}</td><td className="px-4 py-2 capitalize">{j.status}{j.isPublished ? ' (published)' : ''}</td><td className="px-4 py-2">{j.submittedBy?.email || j.submittedBy?.name || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</td><td className="px-4 py-2">{fmt(j.createdAt)}</td></tr>
+                          <tr key={j._id} className="border-b last:border-0"><td className="px-4 py-2 font-medium">{j.title}</td><td className="px-4 py-2">{j.company}</td><td className="px-4 py-2">{j.location}</td><td className="px-4 py-2">{j.type}</td><td className="px-4 py-2 capitalize">{j.paymentStatus || 'unpaid'}{j.amount != null ? ` (${Number(j.amount).toLocaleString()} ${j.currency || 'RWF'})` : ''}</td><td className="px-4 py-2 capitalize">{j.status}{j.isPublished ? ' (published)' : ''}</td><td className="px-4 py-2">{j.submittedBy?.email || j.submittedBy?.name || '—'}</td><td className="px-4 py-2">{fmt(j.createdAt)}</td></tr>
                         ))}
                     </tbody>
                   </table>
@@ -1095,7 +1098,7 @@ const AdminDashboard = () => {
                     <tbody>
                       {(d.ads || []).length === 0 ? <tr><td colSpan="8" className="py-6 text-center text-gray-500">{t('admin.noAdsRange')}</td></tr> :
                         (d.ads || []).map((a) => (
-                          <tr key={a._id} className="border-b last:border-0"><td className="px-4 py-2"><div className="font-medium">{a.companyName}</div><div className="text-xs text-gray-500">{a.contactEmail || ''}</div></td><td className="px-4 py-2">{a.title}</td><td className="px-4 py-2 capitalize">{a.plan}</td><td className="px-4 py-2">{Number(a.amount || 0).toLocaleString()} {a.currency || 'RWF'}</td><td className="px-4 py-2 capitalize">{a.paymentStatus}</td><td className="px-4 py-2 capitalize">{a.status}{a.isActive ? ' (active)' : ''}</td><td className="px-4 py-2">{a.expiresAt ? fmt(a.expiresAt) : 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</td><td className="px-4 py-2">{fmt(a.createdAt)}</td></tr>
+                          <tr key={a._id} className="border-b last:border-0"><td className="px-4 py-2"><div className="font-medium">{a.companyName}</div><div className="text-xs text-gray-500">{a.contactEmail || ''}</div></td><td className="px-4 py-2">{a.title}</td><td className="px-4 py-2 capitalize">{a.plan}</td><td className="px-4 py-2">{Number(a.amount || 0).toLocaleString()} {a.currency || 'RWF'}</td><td className="px-4 py-2 capitalize">{a.paymentStatus}</td><td className="px-4 py-2 capitalize">{a.status}{a.isActive ? ' (active)' : ''}</td><td className="px-4 py-2">{a.expiresAt ? fmt(a.expiresAt) : '—'}</td><td className="px-4 py-2">{fmt(a.createdAt)}</td></tr>
                         ))}
                     </tbody>
                   </table>
@@ -1130,7 +1133,7 @@ const AdminDashboard = () => {
                 <td className="px-4 py-3">{j.type}</td>
                 <td className="px-4 py-3"><span className={`text-xs px-2 py-1 ${j.paymentStatus === 'paid' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>{j.paymentStatus || 'unpaid'}</span> <span className="text-xs text-gray-500">({Number(j.amount || 0).toLocaleString()} RWF)</span></td>
                 <td className="px-4 py-3"><span className={`text-xs px-2 py-1 ${j.status === 'approved' && j.isPublished ? 'bg-green-100 text-green-700' : j.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>{j.status}{j.isPublished ? ' (published)' : ''}</span></td>
-                <td className="px-4 py-3">{j.submittedBy?.email || 'ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â'}</td>
+                <td className="px-4 py-3">{j.submittedBy?.email || '—'}</td>
                 <td className="px-4 py-3"><div className="flex flex-wrap gap-2">
                   <button onClick={() => setViewItem({ type: 'job', data: j })} className="text-xs px-2 py-1 border border-gray-300 text-gray-700 hover:bg-gray-100 flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> View</button>
                   <button onClick={() => approveJob(j._id)} disabled={jobsLoading || j.paymentStatus !== 'paid'} className="text-xs px-2 py-1 border border-green-300 text-green-700 hover:bg-green-50 disabled:opacity-50">{t('admin.approve')}</button>
@@ -1189,7 +1192,7 @@ const AdminDashboard = () => {
                   <tr key={s._id} className="border-b last:border-0 hover:bg-gray-50">
                     <td className="px-4 py-3 font-medium text-gray-900 break-all">{s.email}</td>
                     <td className="px-4 py-3"><span className={`text-xs px-2 py-1 ${s.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>{s.isActive ? 'Active' : 'Inactive'}</span></td>
-                    <td className="px-4 py-3 text-gray-600">{s.createdAt ? new Date(s.createdAt).toLocaleString() : 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â'}</td>
+                    <td className="px-4 py-3 text-gray-600">{s.createdAt ? new Date(s.createdAt).toLocaleString() : '—'}</td>
                     <td className="px-4 py-3"><div className="flex flex-wrap gap-2">
                       <button onClick={() => toggleSubscriber(s._id)} disabled={subscribersLoading} className="text-xs px-2 py-1 border border-amber-300 text-amber-700 hover:bg-amber-50 disabled:opacity-50">{s.isActive ? 'Deactivate' : 'Activate'}</button>
                       <button onClick={() => deleteSubscriber(s._id)} disabled={subscribersLoading} className="text-xs px-2 py-1 border border-red-300 text-red-600 hover:bg-red-50 disabled:opacity-50 flex items-center gap-1"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
@@ -1338,6 +1341,7 @@ const AdminDashboard = () => {
     };
 
     const sections = [
+      { id: 'theme', label: 'Website theme', icon: LayoutDashboard, fields: [] },
       {
         id: 'branding',
         label: 'Branding & Appearance',
@@ -1464,7 +1468,9 @@ const AdminDashboard = () => {
                     <h3 className="text-base font-semibold text-gray-900">{section.label}</h3>
                   </div>
                   <div className="space-y-3">
-                    {section.id === 'brandVideo' ? (
+                    {section.id === 'theme' ? (
+                      <ThemePicker current={settings.theme} onActivated={(theme) => setSettings((prev) => ({ ...prev, theme }))} />
+                    ) : section.id === 'brandVideo' ? (
                       // Brand Video Upload Section - Redesigned
                       <div className="space-y-3">
                         {!settings.brandVideoUrl ? (
@@ -1655,17 +1661,17 @@ const AdminDashboard = () => {
   if (loading) return <div className="min-h-screen flex items-center justify-center">{t('admin.loadingPanel')}</div>;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="app-panel min-h-screen bg-gray-50 pt-28">
       {sidebarOpen && <div className="fixed inset-0 bg-black/40 z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />}
-      <aside className={`fixed inset-y-0 left-0 z-50 bg-white border-r border-gray-200 overflow-hidden transition-all duration-300 ${sidebarOpen ? 'translate-x-0 w-56' : '-translate-x-full w-56'} lg:translate-x-0 lg:w-16 lg:hover:w-52 group`}>
-        <div className="p-3 border-b border-gray-200 flex items-center justify-between">
+      <aside className={`fixed inset-y-0 left-0 z-50 flex flex-col lg:top-28 lg:z-30 bg-white border-r border-gray-200 overflow-hidden transition-all duration-300 ${sidebarOpen ? 'translate-x-0 w-56' : '-translate-x-full w-56'} lg:translate-x-0 lg:w-56 group`}>
+        <div className="shrink-0 p-3 border-b border-gray-200 flex items-center justify-between">
           <div className="flex items-center gap-4 overflow-hidden">
             <LayoutDashboard className="h-6 w-6 text-green-600 shrink-0" />
-            <span className={`font-bold text-xl tracking-tight text-gray-900 whitespace-nowrap transition-opacity duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0 lg:group-hover:opacity-100'}`}>Isange</span>
+            <span className={`font-bold text-xl tracking-tight text-gray-900 whitespace-nowrap transition-opacity duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0 lg:opacity-100'}`}>Isange</span>
           </div>
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1 text-gray-500 hover:bg-gray-100"><X className="h-4 w-4" /></button>
+          <button aria-label="Close menu" onClick={() => setSidebarOpen(false)} className="lg:hidden p-1 text-gray-500 hover:bg-gray-100"><X className="h-4 w-4" /></button>
         </div>
-        <nav className="p-2 space-y-1">
+        <nav className="min-h-0 flex-1 overflow-y-auto p-2 space-y-1">
           {sidebarLinks.map((link) => {
             const Icon = link.icon;
             const isActive = activeTab === link.id;
@@ -1673,26 +1679,26 @@ const AdminDashboard = () => {
               <button
                 key={link.id}
                 onClick={() => { setActiveTab(link.id); setSidebarOpen(false); }}
-                className={`w-full flex items-center gap-4 px-3 py-2.5 transition overflow-hidden ${isActive ? 'bg-green-50 text-green-700 font-medium border-r-2 border-green-600' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
+                className={`w-full flex items-center gap-4 px-3 py-2.5 [@media(max-height:720px)]:py-1.5 transition overflow-hidden ${isActive ? 'bg-green-700 text-white font-medium' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
               >
                 <Icon className="h-5 w-5 shrink-0" />
-                <span className={`text-sm whitespace-nowrap transition-opacity duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0 lg:group-hover:opacity-100'} ${isActive ? 'font-medium' : 'font-normal'}`}>{link.label || t(link.labelKey)}</span>
+                <span className={`text-sm whitespace-nowrap transition-opacity duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0 lg:opacity-100'} ${isActive ? 'font-medium' : 'font-normal'}`}>{link.label || t(link.labelKey)}</span>
               </button>
             );
           })}
         </nav>
-        <div className="absolute bottom-0 left-0 right-0 p-3 border-t border-gray-200">
+        <div className="shrink-0 bg-white p-3 [@media(max-height:720px)]:py-2 border-t border-gray-200">
           <button
             onClick={logout}
             className="flex items-center gap-4 w-full px-3 py-2.5 text-sm text-red-600 hover:bg-red-50 border border-red-100 transition overflow-hidden"
           >
             <LogOut className="h-5 w-5 shrink-0" />
-            <span className={`text-sm whitespace-nowrap transition-opacity duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0 lg:group-hover:opacity-100'}`}>{t('nav.logout')}</span>
+            <span className={`text-sm whitespace-nowrap transition-opacity duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0 lg:opacity-100'}`}>{t('nav.logout')}</span>
           </button>
         </div>
       </aside>
 
-      <div className="lg:pl-20 p-4 sm:p-6 lg:pr-8 lg:py-8">
+      <main className="p-4 sm:p-6 lg:py-8 lg:pl-64 lg:pr-8">
         <div className="flex items-start sm:items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3">
             <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 border border-gray-300 bg-white text-gray-700 hover:bg-gray-50" aria-label="Open menu">
@@ -1708,7 +1714,7 @@ const AdminDashboard = () => {
         {error && <Alert message={error} />}
 
         {renderTab()}
-      </div>
+      </main>
 
       {viewItem && (
         <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[117px] bg-black/50 overflow-y-auto">
@@ -1720,59 +1726,59 @@ const AdminDashboard = () => {
             <div className="p-4 text-sm">
               {viewItem.type === 'user' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div><p className="text-gray-500 text-xs">{t('admin.name')}</p><p className="font-medium text-gray-900">{viewItem.data.name || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                  <div><p className="text-gray-500 text-xs">{t('admin.email')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.email || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                  <div><p className="text-gray-500 text-xs">{t('admin.phone')}</p><p className="font-medium text-gray-900">{viewItem.data.phone || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                  <div><p className="text-gray-500 text-xs">{t('admin.role')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.role || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
+                  <div><p className="text-gray-500 text-xs">{t('admin.name')}</p><p className="font-medium text-gray-900">{viewItem.data.name || '—'}</p></div>
+                  <div><p className="text-gray-500 text-xs">{t('admin.email')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.email || '—'}</p></div>
+                  <div><p className="text-gray-500 text-xs">{t('admin.phone')}</p><p className="font-medium text-gray-900">{viewItem.data.phone || '—'}</p></div>
+                  <div><p className="text-gray-500 text-xs">{t('admin.role')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.role || '—'}</p></div>
                   <div><p className="text-gray-500 text-xs">{t('admin.verified')}</p><p className="font-medium text-gray-900">{viewItem.data.isVerified ? 'Yes' : 'No'}</p></div>
                   <div><p className="text-gray-500 text-xs">ID</p><p className="font-medium text-gray-900 break-all text-xs">{viewItem.data._id}</p></div>
                 </div>
               ) : viewItem.type === 'property' ? (
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.title')}</p><p className="font-medium text-gray-900">{viewItem.data.title || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.owner')}</p><p className="font-medium text-gray-900">{viewItem.data.owner?.name || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.ownerEmail')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.owner?.email || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.type')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.type || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.category')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.category || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.price')}</p><p className="font-medium text-gray-900">{viewItem.data.price != null ? `${Number(viewItem.data.price).toLocaleString()} ${viewItem.data.currency || 'RWF'}` : 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.location')}</p><p className="font-medium text-gray-900">{[viewItem.data.area, viewItem.data.city].filter(Boolean).join(', ') || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
+                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.title')}</p><p className="font-medium text-gray-900">{viewItem.data.title || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.owner')}</p><p className="font-medium text-gray-900">{viewItem.data.owner?.name || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.ownerEmail')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.owner?.email || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.type')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.type || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.category')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.category || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.price')}</p><p className="font-medium text-gray-900">{viewItem.data.price != null ? `${Number(viewItem.data.price).toLocaleString()} ${viewItem.data.currency || 'RWF'}` : '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.location')}</p><p className="font-medium text-gray-900">{[viewItem.data.area, viewItem.data.city].filter(Boolean).join(', ') || '—'}</p></div>
                     <div><p className="text-gray-500 text-xs">{t('admin.published')}</p><p className="font-medium text-gray-900">{viewItem.data.isPublished ? 'Yes' : 'No'}</p></div>
                     <div><p className="text-gray-500 text-xs">{t('admin.payment')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.paymentStatus || 'pending'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.contactPhone')}</p><p className="font-medium text-gray-900">{viewItem.data.contactPhone || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.contactEmail')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.contactEmail || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.contactPhone')}</p><p className="font-medium text-gray-900">{viewItem.data.contactPhone || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.contactEmail')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.contactEmail || '—'}</p></div>
                   </div>
                   {viewItem.data.description && <div><p className="text-gray-500 text-xs mb-1">{t('admin.description')}</p><p className="text-gray-900 whitespace-pre-wrap">{viewItem.data.description}</p></div>}
                 </div>
               ) : viewItem.type === 'job' ? (
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.title')}</p><p className="font-medium text-gray-900">{viewItem.data.title || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.company')}</p><p className="font-medium text-gray-900">{viewItem.data.company || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.location')}</p><p className="font-medium text-gray-900">{viewItem.data.location || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.type')}</p><p className="font-medium text-gray-900">{viewItem.data.type || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.category')}</p><p className="font-medium text-gray-900">{viewItem.data.category || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
+                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.title')}</p><p className="font-medium text-gray-900">{viewItem.data.title || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.company')}</p><p className="font-medium text-gray-900">{viewItem.data.company || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.location')}</p><p className="font-medium text-gray-900">{viewItem.data.location || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.type')}</p><p className="font-medium text-gray-900">{viewItem.data.type || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.category')}</p><p className="font-medium text-gray-900">{viewItem.data.category || '—'}</p></div>
                     <div><p className="text-gray-500 text-xs">{t('admin.status')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.status} {viewItem.data.isPublished ? '(published)' : ''}</p></div>
-                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.applyEmail')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.applyEmail || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.applyUrl')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.applyUrl || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
+                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.applyEmail')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.applyEmail || '—'}</p></div>
+                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.applyUrl')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.applyUrl || '—'}</p></div>
                   </div>
                   {viewItem.data.description && <div><p className="text-gray-500 text-xs mb-1">{t('admin.description')}</p><p className="text-gray-900 whitespace-pre-wrap">{viewItem.data.description}</p></div>}
                 </div>
               ) : (
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.company')}</p><p className="font-medium text-gray-900">{viewItem.data.companyName || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.contact')}</p><p className="font-medium text-gray-900">{viewItem.data.contactName || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.email')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.contactEmail || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.phone')}</p><p className="font-medium text-gray-900">{viewItem.data.contactPhone || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.plan')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.plan || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
+                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.company')}</p><p className="font-medium text-gray-900">{viewItem.data.companyName || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.contact')}</p><p className="font-medium text-gray-900">{viewItem.data.contactName || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.email')}</p><p className="font-medium text-gray-900 break-all">{viewItem.data.contactEmail || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.phone')}</p><p className="font-medium text-gray-900">{viewItem.data.contactPhone || '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.plan')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.plan || '—'}</p></div>
                     <div><p className="text-gray-500 text-xs">{t('admin.amount')}</p><p className="font-medium text-gray-900">{Number(viewItem.data.amount || 0).toLocaleString()} {viewItem.data.currency || 'RWF'}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.payment')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.paymentStatus || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.payment')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.paymentStatus || '—'}</p></div>
                     <div><p className="text-gray-500 text-xs">{t('admin.status')}</p><p className="font-medium text-gray-900 capitalize">{viewItem.data.status} {viewItem.data.isActive ? '(active)' : ''}</p></div>
-                    <div><p className="text-gray-500 text-xs">{t('admin.starts')}</p><p className="font-medium text-gray-900">{viewItem.data.startsAt ? new Date(viewItem.data.startsAt).toLocaleString() : 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div><p className="text-gray-500 text-xs">Expires</p><p className="font-medium text-gray-900">{viewItem.data.expiresAt ? new Date(viewItem.data.expiresAt).toLocaleString() : 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">Target URL</p><p className="font-medium text-gray-900 break-all">{viewItem.data.targetUrl || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
-                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.title')}</p><p className="font-medium text-gray-900">{viewItem.data.title || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½'}</p></div>
+                    <div><p className="text-gray-500 text-xs">{t('admin.starts')}</p><p className="font-medium text-gray-900">{viewItem.data.startsAt ? new Date(viewItem.data.startsAt).toLocaleString() : '—'}</p></div>
+                    <div><p className="text-gray-500 text-xs">Expires</p><p className="font-medium text-gray-900">{viewItem.data.expiresAt ? new Date(viewItem.data.expiresAt).toLocaleString() : '—'}</p></div>
+                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">Target URL</p><p className="font-medium text-gray-900 break-all">{viewItem.data.targetUrl || '—'}</p></div>
+                    <div className="sm:col-span-2"><p className="text-gray-500 text-xs">{t('admin.title')}</p><p className="font-medium text-gray-900">{viewItem.data.title || '—'}</p></div>
                   </div>
                   {viewItem.data.description && <div><p className="text-gray-500 text-xs mb-1">{t('admin.description')}</p><p className="text-gray-900 whitespace-pre-wrap">{viewItem.data.description}</p></div>}
                   {(viewItem.data.images?.length || viewItem.data.imageUrl) && (
@@ -1803,7 +1809,7 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      <footer className="mt-12 pt-8 border-t border-gray-200 bg-white">
+      <footer className="mt-12 border-t border-gray-200 py-6 lg:ml-56">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <p className="text-xs text-gray-500">&copy; {new Date().getFullYear()} Isange by MAKE IT SOLUTIONS Ltd. All rights reserved.</p>
         </div>

@@ -1,5 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { translations } from '../i18n/translations';
+import { translations as base } from '../i18n/translations';
+import { redesign } from '../i18n/redesign';
+
+const translations = { en: { ...base.en, ...redesign.en }, rw: { ...base.rw, ...redesign.rw } };
 
 const LanguageContext = createContext(null);
 
